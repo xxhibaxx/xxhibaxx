@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Blood Queen</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Creepster&family=Special+Elite&display=swap');
+
+        :root {
+            --blood-red: #af0000;
+            --dark-void: #050505;
+        }
+
+        * { box-sizing: border-box; }
+
+        body, html {
+            margin: 0; padding: 0;
+            background-color: var(--dark-void);
+            color: #d1d1d1;
+            width: 100vw; height: 100vh;
+            font-family: 'Special Elite', serif;
+            display: flex; justify-content: center; align-items: center;
+            overflow: hidden;
+        }
+
+        /* --- INTRO SCREEN --- */
+        #intro-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: black;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            z-index: 100; cursor: pointer; padding: 25px; text-align: center;
+            transition: opacity 1.2s ease;
+        }
+
+        .warning-title {
+            font-family: 'Creepster', cursive;
+            color: var(--blood-red);
+            font-size: clamp(2.5rem, 10vw, 4.5rem);
+            text-shadow: 0 0 15px var(--blood-red);
+            margin: 0;
+        }
+
+        /* Animation class only for the VOID title */
+        .pulse-animation {
+            animation: fast-pulse 0.8s infinite; 
+        }
+
+        @keyframes fast-pulse {
+            0% { transform: scale(1); text-shadow: 0 0 10px var(--blood-red); }
+            15% { transform: scale(1.08); text-shadow: 0 0 30px #ff0000; }
+            30% { transform: scale(1); }
+            45% { transform: scale(1.08); }
+            60% { transform: scale(1); }
+        }
+
+        /* Invitation text - Bigger and spaced out */
+        #sub-invitation {
+            color: #555; 
+            letter-spacing: 3px; 
+            margin-top: 15px; 
+            font-size: clamp(1rem, 3vw, 1.4rem); 
+            text-transform: uppercase;
+        }
+
+        .typewriter-text {
+            max-width: 480px;
+            font-size: clamp(1rem, 4.5vw, 1.2rem);
+            line-height: 1.6; color: #999; margin-top: 25px;
+            min-height: 140px;
+        }
+
+        /* --- MAIN CONTENT --- */
+        #main-content {
+            display: none; flex-direction: column; align-items: center;
+            width: 100%; padding: 20px; text-align: center;
+            opacity: 0; transition: opacity 2s ease;
+        }
+
+        .profile-pic {
+            width: 160px; height: 160px;
+            border-radius: 50%; border: 3px solid var(--blood-red);
+            object-fit: cover; margin-bottom: 20px;
+            box-shadow: 0 0 25px var(--blood-red);
+        }
+
+        .social-link {
+            text-decoration: none; color: #eee; padding: 15px;
+            border: 1px solid #333; background: rgba(20, 0, 0, 0.5);
+            margin-bottom: 15px; width: 280px;
+            transition: 0.3s; text-transform: uppercase; font-size: 0.9rem;
+            letter-spacing: 2px;
+            border-radius: 4px;
+        }
+
+        .social-link:hover {
+            background: var(--blood-red); 
+            box-shadow: 0 0 20px var(--blood-red);
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+<body>
+
+    <audio id="heartbeat-audio" loop>
+        <source src="heartbeat.mp3" type="audio/mpeg">
+    </audio>
+
+    <div id="intro-overlay" onclick="handleInteraction()">
+        <h1 class="warning-title pulse-animation" id="status-title">VOID</h1>
+        
+        <p id="sub-invitation">
+            ENTERING THE VAMPIRE WORLD... CLICK TO BEGIN
+        </p>
+
+        <div id="typewriter" class="typewriter-text"></div>
+        <p id="click-hint" style="color:#222; margin-top:50px; font-size: 0.8rem; letter-spacing: 3px;"></p>
+    </div>
+
+    <div id="main-content">
+        <img src="logo.png" alt="Hiba" class="profile-pic">
+        <h2 style="font-family:'Creepster'; color:var(--blood-red); font-size:2.8rem; margin-bottom:25px;">THE BLOOD QUEEN</h2>
+        <div style="display:flex; flex-direction:column;">
+            <a href="https://www.facebook.com/www.hiba.x" target="_blank" class="social-link">Facebook</a>
+            <a href="https://www.tiktok.com/@dark_arabella" target="_blank" class="social-link">TikTok</a>
+        </div>
+    </div>
+
+    <script>
+        const text = "Hiba has been waiting in the dark for you. That sound you hear? That is your heart racing... because it knows Hiba is coming for you. She is a vampire, and she does not want your likes. She only wants the blood in your veins. Once she finds you, you can never run away. You belong to her now...";
+        
+        let i = 0;
+        let isTypingStarted = false;
+
+        const heartbeat = document.getElementById('heartbeat-audio');
+        const intro = document.getElementById('intro-overlay');
+        const main = document.getElementById('main-content');
+        const hint = document.getElementById('click-hint');
+        const subInvitation = document.getElementById('sub-invitation');
+        const statusTitle = document.getElementById('status-title');
+
+        function typeWriter() {
+            if (i < text.length) {
+                document.getElementById("typewriter").innerHTML += text.charAt(i);
+                i++;
+                
+                let humanSpeed = Math.floor(Math.random() * (120 - 50 + 1)) + 50;
+                
+                if (text.charAt(i-1) === "." || text.charAt(i-1) === "," || text.charAt(i-1) === "?") {
+                    humanSpeed += 600; 
+                }
+                setTimeout(typeWriter, humanSpeed); 
+            } else {
+                hint.innerHTML = "[ ENTER HER LAIR ]";
+                hint.style.color = "#af0000";
+            }
+        }
+
+        function handleInteraction() {
+            if (!isTypingStarted) {
+                heartbeat.playbackRate = 1.5; 
+                heartbeat.play();
+                
+                typeWriter();
+                
+                // Set title to fixed text and remove the pulsing class
+                statusTitle.innerHTML = "SHE IS HUNGRY";
+                statusTitle.classList.remove('pulse-animation');
+                
+                // Hide the invitation text
+                subInvitation.style.display = "none";
+                
+                hint.innerHTML = "...listen closely...";
+                isTypingStarted = true;
+            } 
+            else if (i >= text.length) {
+                heartbeat.pause(); 
+                intro.style.opacity = '0';
+                setTimeout(() => {
+                    intro.style.display = 'none';
+                    main.style.display = 'flex';
+                    setTimeout(() => { main.style.opacity = '1'; }, 50);
+                }, 1200);
+            }
+        }
+    </script>
+</body>
+</html>
